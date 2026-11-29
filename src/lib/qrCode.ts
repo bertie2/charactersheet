@@ -20,12 +20,18 @@ export const QR_MAX_CHUNK_CHARS = 1800;
 export const QR_MAX_MODULES = 177;
 /** Smallest QR module grid (version 1). */
 export const QR_MIN_MODULES = 21;
+/** Quiet-zone width drawn around the symbol, in modules. */
+export const QR_MARGIN_MODULES = 2;
 /**
- * Minimum physical (device) pixels per QR module so the code stays scannable.
- * Used to pick a chunk size from the display resolution: smaller screens get
- * more, smaller (lower-density) QR codes.
+ * Default module scale (device pixels per module). Whole pixels keep module
+ * edges crisp, and below ~3 px scanning gets unreliable, so the default zoom
+ * never goes lower on small screens.
  */
-export const MIN_MODULE_PX = 2.5;
+export const DEFAULT_MODULE_PX = 3;
+/** Smallest zoom level the controls allow. */
+export const MIN_MODULE_PX = 2;
+/** Largest zoom level the controls allow. */
+export const MAX_MODULE_PX = 10;
 
 /**
  * Lowercase-only filler forces `qrcode` to use byte mode (real base64 payloads
@@ -105,23 +111,32 @@ export function qrsToSheet(chunks: QrChunk[]): CharacterSheet {
 	return gunzipSheet(fromBase64((parts as string[]).join('')));
 }
 
-/** Render a QR code onto a canvas. The `qrcode` library is loaded lazily (client-only). */
+/** Render a QR code onto a canvas at an integer device-pixels-per-module scale.
+ * The canvas is sized in device pixels (`displayScale` is the device pixel
+ * ratio) so modules map 1:1 to screen pixels and stay crisp. The `qrcode`
+ * library is loaded lazily (client-only).
+ */
 export async function renderQrToCanvas(
 	text: string,
 	canvas: HTMLCanvasElement,
-	width = 600
+	modulePx = DEFAULT_MODULE_PX,
+	displayScale = 1
 ): Promise<void> {
 	const { default: QRCode } = await import('qrcode');
+	// `scale` (not `width`) keeps qrcode on whole-pixel module blocks; a `width`
+	// would produce fractional scales and blur the module edges.
+	const scale = Math.max(1, Math.round(modulePx));
 	await QRCode.toCanvas(canvas, text, {
 		errorCorrectionLevel: QR_ERROR_CORRECTION,
-		margin: 2,
-		width,
+		margin: QR_MARGIN_MODULES,
+		scale,
 		color: { dark: '#000000', light: '#ffffff' }
 	});
-	// qrcode writes inline width/height styles that would override our responsive
-	// CSS and warp the QR out of square — strip them so the canvas scales cleanly.
-	canvas.style.width = '';
-	canvas.style.height = '';
+	// qrcode writes inline px sizes that would ignore the device pixel ratio —
+	// divide by it so the bitmap maps 1:1 to physical pixels.
+	const cssScale = displayScale > 0 ? displayScale : 1;
+	canvas.style.width = `${canvas.width / cssScale}px`;
+	canvas.style.height = `${canvas.height / cssScale}px`;
 }
 
 /**
@@ -152,14 +167,43 @@ export async function computeMaxChunkChars(maxModules: number): Promise<number> 
 }
 
 /**
- * Pick a chunk size for a display that has `displayPx` physical (device) pixels
- * of width available for the QR. Smaller screens yield more, smaller QR codes so
- * each module stays large enough to scan reliably.
+ * Largest module grid that fits a display with `displayPx` device pixels at an
+ * integer `modulePx` scale, leaving room for the quiet zone.
  */
-export async function resolveChunkChars(displayPx: number): Promise<number> {
-	const maxModules = Math.min(
-		QR_MAX_MODULES,
-		Math.max(QR_MIN_MODULES, Math.floor(displayPx / MIN_MODULE_PX))
-	);
-	return computeMaxChunkChars(maxModules);
+export function maxModulesForDisplay(displayPx: number, modulePx: number): number {
+	const scale = Math.max(1, Math.round(modulePx));
+	const budget = Math.floor(displayPx / scale) - QR_MARGIN_MODULES * 2;
+	return Math.min(QR_MAX_MODULES, Math.max(QR_MIN_MODULES, budget));
+}
+
+/** Largest integer module scale at which even the smallest QR still fits. */
+export function maxModulePxForDisplay(displayPx: number): number {
+	const byDisplay = Math.floor(displayPx / (QR_MIN_MODULES + QR_MARGIN_MODULES * 2));
+	return Math.max(1, Math.min(MAX_MODULE_PX, byDisplay));
+}
+
+/** Coerce a zoom level to a whole pixel scale the display can actually show. */
+export function clampModulePx(modulePx: number, displayPx: number): number {
+	return Math.min(maxModulePxForDisplay(displayPx), Math.max(MIN_MODULE_PX, Math.round(modulePx)));
+}
+
+/**
+ * Default zoom: the densest whole-pixel scale that lets a QR use the full
+ * display width, but never smaller than `DEFAULT_MODULE_PX`.
+ */
+export function defaultModulePx(displayPx: number): number {
+	const densest = Math.floor(displayPx / (QR_MAX_MODULES + QR_MARGIN_MODULES * 2));
+	return clampModulePx(Math.max(DEFAULT_MODULE_PX, densest), displayPx);
+}
+
+/**
+ * Pick a chunk size for a display with `displayPx` device pixels of width shown
+ * at `modulePx` device pixels per module. Zooming in enlarges modules, so fewer
+ * modules fit and each code carries less data (more codes overall).
+ */
+export async function resolveChunkChars(
+	displayPx: number,
+	modulePx = DEFAULT_MODULE_PX
+): Promise<number> {
+	return computeMaxChunkChars(maxModulesForDisplay(displayPx, modulePx));
 }

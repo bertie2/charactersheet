@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+	clampModulePx,
 	computeMaxChunkChars,
+	DEFAULT_MODULE_PX,
+	defaultModulePx,
+	maxModulePxForDisplay,
+	maxModulesForDisplay,
+	MIN_MODULE_PX,
 	parseQrChunk,
+	QR_MARGIN_MODULES,
 	QR_MAX_CHUNK_CHARS,
 	QR_MAX_MODULES,
+	QR_MIN_MODULES,
 	qrsToSheet,
 	resolveChunkChars,
 	sheetToQrChunks
@@ -120,15 +128,57 @@ describe('device-aware chunk sizing', () => {
 	it('every chunk emitted at a smaller size stays within the QR module budget', async () => {
 		const { default: QRCode } = await import('qrcode');
 		const sheet = bigSheet();
+		const moduleBudget = maxModulesForDisplay(280, DEFAULT_MODULE_PX);
 		const size = await resolveChunkChars(280);
-		// 280 physical px ÷ 2.5 px/module ≈ a 112-module budget.
+		// 280 device px at 3 px/module, minus the quiet zone.
+		expect(moduleBudget).toBe(Math.floor(280 / DEFAULT_MODULE_PX) - QR_MARGIN_MODULES * 2);
 		const defaultModules = QRCode.create(sheetToQrChunks(sheet)[0], {
 			errorCorrectionLevel: 'M'
 		}).modules.size;
 		for (const c of sheetToQrChunks(sheet, size)) {
 			const modules = QRCode.create(c, { errorCorrectionLevel: 'M' }).modules.size;
-			expect(modules).toBeLessThanOrEqual(112);
+			expect(modules).toBeLessThanOrEqual(moduleBudget);
 			expect(modules).toBeLessThan(defaultModules);
 		}
+	});
+});
+
+describe('integer module scaling', () => {
+	it('reserves the quiet zone when sizing the module grid', () => {
+		expect(maxModulesForDisplay(300, 3)).toBe(300 / 3 - QR_MARGIN_MODULES * 2);
+		expect(maxModulesForDisplay(10_000, 3)).toBe(QR_MAX_MODULES);
+		expect(maxModulesForDisplay(100, 10)).toBe(QR_MIN_MODULES);
+	});
+
+	it('zooming in shrinks the module budget and zooming out grows it', () => {
+		const base = maxModulesForDisplay(500, 3);
+		expect(maxModulesForDisplay(500, 4)).toBeLessThan(base);
+		expect(maxModulesForDisplay(500, 2)).toBeGreaterThan(base);
+	});
+
+	it('clamps zoom to whole pixel scales the display can show', () => {
+		expect(clampModulePx(3.4, 1000)).toBe(3);
+		expect(clampModulePx(0, 1000)).toBe(MIN_MODULE_PX);
+		const max = maxModulePxForDisplay(320);
+		expect(clampModulePx(999, 320)).toBe(max);
+		// Even the smallest QR must fit at the maximum zoom.
+		expect((QR_MIN_MODULES + QR_MARGIN_MODULES * 2) * max).toBeLessThanOrEqual(320);
+	});
+
+	it('defaults to a whole-pixel scale that fills larger displays', () => {
+		expect(defaultModulePx(280)).toBe(DEFAULT_MODULE_PX);
+		expect(defaultModulePx(1200)).toBe(Math.floor(1200 / (QR_MAX_MODULES + QR_MARGIN_MODULES * 2)));
+		expect(defaultModulePx(1200)).toBeGreaterThan(DEFAULT_MODULE_PX);
+	});
+
+	it('zooming in produces more, smaller QR codes', async () => {
+		const sheet = bigSheet();
+		const displayPx = 600;
+		const zoomedOut = await resolveChunkChars(displayPx, 3);
+		const zoomedIn = await resolveChunkChars(displayPx, 6);
+		expect(zoomedIn).toBeLessThan(zoomedOut);
+		expect(sheetToQrChunks(sheet, zoomedIn).length).toBeGreaterThan(
+			sheetToQrChunks(sheet, zoomedOut).length
+		);
 	});
 });
