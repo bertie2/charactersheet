@@ -6,6 +6,7 @@
 		DEFAULT_MODULE_PX,
 		defaultModulePx,
 		maxModulePxForDisplay,
+		MIN_CHUNK_CHARS,
 		MIN_MODULE_PX,
 		renderQrToCanvas,
 		resolveChunkChars,
@@ -29,6 +30,9 @@
 	let canvasEl = $state<HTMLCanvasElement | undefined>(undefined);
 	let frameEl = $state<HTMLDivElement | undefined>(undefined);
 	let renderError = $state<string | null>(null);
+	/** True while a bitmap render is in flight, so the overlay covers stale pixels. */
+	let rendering = $state(false);
+	/** Whether a bitmap has rendered successfully at least once. */
 	let ready = $state(false);
 	/** Scale the bitmap was last rendered at. */
 	let renderedModulePx = $state(0);
@@ -45,6 +49,14 @@
 	const minModulePx = $derived(Math.min(MIN_MODULE_PX, maxModulePx));
 	const canZoomIn = $derived(modulePx < maxModulePx);
 	const canZoomOut = $derived(modulePx > minModulePx);
+
+	/** Dots shown at once; the strip windows around `current` so it never overflows. */
+	const MAX_DOTS = 9;
+	const dotIndexes = $derived.by(() => {
+		const count = Math.min(chunks.length, MAX_DOTS);
+		const start = Math.max(0, Math.min(current - Math.floor(count / 2), chunks.length - count));
+		return Array.from({ length: count }, (_, i) => start + i);
+	});
 
 	let buildToken = 0;
 	let renderToken = 0;
@@ -123,7 +135,10 @@
 		const token = ++buildToken;
 		let next: string[];
 		try {
-			next = sheetToQrChunks(sheet, await resolveChunkChars(displayPx, modulePx));
+			const chars = await resolveChunkChars(displayPx, modulePx);
+			// Defensive floor: the zoom bound already guarantees a usable budget, so
+			// never let a degenerate size fall back to one-character chunks.
+			next = sheetToQrChunks(sheet, Math.max(MIN_CHUNK_CHARS, chars));
 		} catch {
 			// Fall back to the default chunk size if the QR library fails to load.
 			next = sheetToQrChunks(sheet);
@@ -141,14 +156,18 @@
 		if (!c || !text) return;
 		const token = ++renderToken;
 		renderError = null;
+		rendering = true;
 		renderQrToCanvas(text, c, scale, ratio)
 			.then(() => {
 				if (token !== renderToken) return;
+				rendering = false;
 				renderedModulePx = scale;
 				ready = true;
 			})
 			.catch(() => {
-				if (token === renderToken) renderError = 'Failed to render the QR code.';
+				if (token !== renderToken) return;
+				rendering = false;
+				renderError = 'Failed to render the QR code.';
 			});
 	});
 
@@ -198,7 +217,7 @@
 				class="block"
 				style="aspect-ratio: 1 / 1;"
 			></canvas>
-			{#if chunks.length === 0 || !ready}
+			{#if chunks.length === 0 || !ready || rendering}
 				<div
 					class="absolute inset-0 z-10 flex items-center justify-center rounded-sm bg-white text-sm text-ink-500"
 				>
@@ -223,11 +242,11 @@
 					<ChevronLeft class="h-5 w-5" />
 				</button>
 
-				{#if chunks.length <= 32}
+				{#if chunks.length > 1}
 					<div class="flex items-center gap-1.5">
-						{#each chunks as chunk, i (chunk)}
+						{#each dotIndexes as index (index)}
 							<span
-								class="h-2 w-2 rounded-full transition {i === current
+								class="h-2 w-2 shrink-0 rounded-full transition {index === current
 									? 'bg-brass-500'
 									: 'bg-ink-700/25'}"
 							></span>

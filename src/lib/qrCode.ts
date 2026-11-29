@@ -20,6 +20,20 @@ export const QR_MAX_CHUNK_CHARS = 1800;
 export const QR_MAX_MODULES = 177;
 /** Smallest QR module grid (version 1). */
 export const QR_MIN_MODULES = 21;
+/**
+ * Minimum data chars (header excluded) each QR code should carry at the highest
+ * zoom. Splitting a sheet into one code per character is both unscannable in
+ * practice and far more codes than necessary, so the zoom limit guarantees at
+ * least this much payload per code.
+ */
+export const MIN_CHUNK_CHARS = 32;
+/**
+ * Smallest module grid that still carries the 18-char chunk header
+ * (`CHSHEET|total|index|`) plus `MIN_CHUNK_CHARS` of data at error-correction
+ * level M — QR version 4. Must satisfy
+ * `computeMaxChunkChars(QR_MIN_USABLE_MODULES) >= MIN_CHUNK_CHARS`.
+ */
+export const QR_MIN_USABLE_MODULES = 33;
 /** Quiet-zone width drawn around the symbol, in modules. */
 export const QR_MARGIN_MODULES = 2;
 /**
@@ -144,17 +158,23 @@ export async function renderQrToCanvas(
  * `maxModules` modules per side at the configured error-correction level.
  * Sampled with byte-mode data (lowercase base64) so the estimate matches the
  * real payloads; the header is budgeted generously so the emitted chunks always
- * fit. The `qrcode` library is loaded lazily (client-only).
+ * fit. Returns `0` when no chunk fits at all (the module budget is below a
+ * version-1 symbol, or cannot even hold the chunk header), so callers can tell
+ * "no usable size" apart from "one character per code". The `qrcode` library is
+ * loaded lazily (client-only).
  */
 export async function computeMaxChunkChars(maxModules: number): Promise<number> {
 	const { default: QRCode } = await import('qrcode');
-	const max = Math.min(QR_MAX_MODULES, Math.max(QR_MIN_MODULES, Math.floor(maxModules)));
+	const max = Math.min(QR_MAX_MODULES, Math.floor(maxModules));
 	// Longest plausible header (total/index up to 4 digits) on top of the data.
 	const headerBudget = `${QR_CHUNK_MAGIC}|9999|9999|`;
 	const fits = (dataLen: number) =>
 		QRCode.create(headerBudget + samplePayload(dataLen), {
 			errorCorrectionLevel: QR_ERROR_CORRECTION
 		}).modules.size <= max;
+	// Below a version-1 symbol, or too small for the header plus one data char,
+	// nothing fits: report 0 rather than a one-character chunk.
+	if (max < QR_MIN_MODULES || !fits(1)) return 0;
 	if (fits(QR_MAX_CHUNK_CHARS)) return QR_MAX_CHUNK_CHARS;
 	let lo = 1;
 	let hi = QR_MAX_CHUNK_CHARS;
@@ -168,23 +188,31 @@ export async function computeMaxChunkChars(maxModules: number): Promise<number> 
 
 /**
  * Largest module grid that fits a display with `displayPx` device pixels at an
- * integer `modulePx` scale, leaving room for the quiet zone.
+ * integer `modulePx` scale, leaving room for the quiet zone. This is the honest
+ * physical budget (possibly 0): it is not raised to `QR_MIN_MODULES`, because a
+ * grid that does not fit must be reported as such instead of overflowing.
  */
 export function maxModulesForDisplay(displayPx: number, modulePx: number): number {
 	const scale = Math.max(1, Math.round(modulePx));
 	const budget = Math.floor(displayPx / scale) - QR_MARGIN_MODULES * 2;
-	return Math.min(QR_MAX_MODULES, Math.max(QR_MIN_MODULES, budget));
+	return Math.min(QR_MAX_MODULES, Math.max(0, budget));
 }
 
-/** Largest integer module scale at which even the smallest QR still fits. */
+/**
+ * Largest integer module scale at which a *usable* QR still fits: the divisor
+ * uses `QR_MIN_USABLE_MODULES` so every zoom level the controls allow leaves a
+ * budget of at least that grid (and therefore at least `MIN_CHUNK_CHARS`).
+ */
 export function maxModulePxForDisplay(displayPx: number): number {
-	const byDisplay = Math.floor(displayPx / (QR_MIN_MODULES + QR_MARGIN_MODULES * 2));
+	const byDisplay = Math.floor(displayPx / (QR_MIN_USABLE_MODULES + QR_MARGIN_MODULES * 2));
 	return Math.max(1, Math.min(MAX_MODULE_PX, byDisplay));
 }
 
 /** Coerce a zoom level to a whole pixel scale the display can actually show. */
 export function clampModulePx(modulePx: number, displayPx: number): number {
-	return Math.min(maxModulePxForDisplay(displayPx), Math.max(MIN_MODULE_PX, Math.round(modulePx)));
+	const max = maxModulePxForDisplay(displayPx);
+	const min = Math.min(MIN_MODULE_PX, max);
+	return Math.min(max, Math.max(min, Math.round(modulePx)));
 }
 
 /**

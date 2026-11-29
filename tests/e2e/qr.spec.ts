@@ -171,6 +171,98 @@ test.describe('small screens', () => {
 	});
 });
 
+// Small, low-DPI windows used to push max zoom so far that the sheet was split
+// into one-character chunks ("QR 1 of 1504") and the dialog overflowed vertically.
+test.describe('low-DPI max zoom', () => {
+	test.use({ viewport: { width: 900, height: 620 } });
+
+	test('keeps chunks large enough and the dialog on screen at maximum zoom', async ({ page }) => {
+		await openExportDialogWithBigSheet(page);
+
+		const dialog = page.getByRole('dialog');
+		const zoomLabel = dialog.getByText(/Zoom \d+×/);
+		const counter = dialog.getByText(/QR \d+ of \d+/);
+		const canvas = dialog.locator('canvas');
+		const zoomIn = dialog.locator('button[aria-label="Zoom in"]');
+		const zoomValue = async () =>
+			Number(((await zoomLabel.textContent()) ?? '').replace(/\D/g, ''));
+
+		for (let i = 0; i < 20; i++) {
+			if (await zoomIn.isDisabled()) break;
+			await zoomIn.click();
+			await page.waitForTimeout(100);
+		}
+		await expect(zoomIn).toBeDisabled();
+
+		// Wait for the last zoom's bitmap instead of reading a half-rendered frame.
+		const maxZoom = await zoomValue();
+		await expect
+			.poll(() => canvas.evaluate((c: HTMLCanvasElement) => Number(c.dataset.modulePx)))
+			.toBe(maxZoom);
+
+		const metrics = await canvas.evaluate((c: HTMLCanvasElement) => {
+			const frame = c.parentElement!;
+			const style = getComputedStyle(frame);
+			const modal = c.closest('.parchment') as HTMLElement;
+			return {
+				bitmapWidth: c.width,
+				cssWidth: c.getBoundingClientRect().width,
+				frameInner:
+					frame.getBoundingClientRect().width -
+					parseFloat(style.paddingLeft) -
+					parseFloat(style.paddingRight),
+				overflowX: modal.scrollWidth - modal.clientWidth,
+				overflowY: modal.scrollHeight - modal.clientHeight
+			};
+		});
+		const total = Number(((await counter.textContent()) ?? '').match(/of\s+(\d+)/)?.[1]);
+
+		expect(metrics.bitmapWidth).toBeGreaterThan(0);
+		expect(metrics.overflowX).toBeLessThanOrEqual(2);
+		expect(metrics.overflowY).toBeLessThanOrEqual(2);
+		expect(metrics.cssWidth).toBeLessThanOrEqual(metrics.frameInner + 0.5);
+		// The one-character-chunk regression produced totals above 1000.
+		expect(total).toBeGreaterThan(0);
+		expect(total).toBeLessThan(500);
+	});
+
+	test('keeps the dot strip and navigation inside a narrow dialog', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 700 });
+		await openExportDialogWithBigSheet(page);
+
+		const dialog = page.getByRole('dialog');
+		const zoomIn = dialog.locator('button[aria-label="Zoom in"]');
+		for (let i = 0; i < 20; i++) {
+			if (await zoomIn.isDisabled()) break;
+			await zoomIn.click();
+			await page.waitForTimeout(100);
+		}
+		await page.waitForTimeout(200);
+
+		// This viewport produces enough chunks to show the dot strip.
+		await expect(dialog.locator('.rounded-full').first()).toBeVisible();
+
+		const metrics = await dialog.evaluate((d) => {
+			const modal = d.querySelector('.parchment') as HTMLElement;
+			const bounds = modal.getBoundingClientRect();
+			let outside = 0;
+			modal.querySelectorAll('button, .rounded-full').forEach((el) => {
+				const r = (el as HTMLElement).getBoundingClientRect();
+				if (r.right > bounds.right + 0.5 || r.left < bounds.left - 0.5) outside++;
+			});
+			return {
+				outside,
+				overflowX: modal.scrollWidth - modal.clientWidth,
+				overflowY: modal.scrollHeight - modal.clientHeight
+			};
+		});
+
+		expect(metrics.outside).toBe(0);
+		expect(metrics.overflowX).toBeLessThanOrEqual(2);
+		expect(metrics.overflowY).toBeLessThanOrEqual(2);
+	});
+});
+
 test('import dialog opens with a camera feed area and can be closed', async ({ page }) => {
 	await page.locator('header button[title="Import from QR codes"]').click();
 	await expect(page.getByRole('dialog')).toBeVisible();
