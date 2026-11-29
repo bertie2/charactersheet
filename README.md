@@ -20,8 +20,9 @@ backend.
 - **File import/export** — download a gzipped `.json.gz` file and import it
   back later. Plain (non-gzipped) JSON from older versions is still accepted.
 - **QR transfer** — export a sheet as one or more QR codes and scan them on
-  another device. Chunk size adapts to the display so each module stays
-  scannable.
+  another device. Modules render at whole-pixel scales that adapt to the
+  display, and a zoom control trades data per code for larger, easier-to-scan
+  modules.
 - **Pan & zoom** — scroll, pinch or use the zoom controls; sheets re-render at
   the new scale so text stays crisp on desktop and mobile.
 - **Spell slot tally** — click the printed tick targets to mark expended
