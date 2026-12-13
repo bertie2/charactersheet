@@ -75,10 +75,14 @@
 	let canFullscreen = $state(false);
 	let isFullscreen = $state(false);
 
+	// Only our own fullscreen counts: another surface (e.g. a video player) being
+	// fullscreen must not make this button claim it can exit it.
+	const isPageFullscreen = () => document.fullscreenElement === document.documentElement;
+
 	onMount(() => {
 		hintTimer = setTimeout(() => (showHint = false), 5000);
 		canFullscreen = Boolean(document.fullscreenEnabled);
-		const syncFullscreen = () => (isFullscreen = document.fullscreenElement !== null);
+		const syncFullscreen = () => (isFullscreen = isPageFullscreen());
 		syncFullscreen();
 		document.addEventListener('fullscreenchange', syncFullscreen);
 		return () => {
@@ -86,13 +90,16 @@
 			clearTimeout(commitTimer);
 			if (moveFrame) cancelAnimationFrame(moveFrame);
 			document.removeEventListener('fullscreenchange', syncFullscreen);
+			// Leaving the editor unmounts the only control that exits fullscreen,
+			// so don't strand the next page in it.
+			if (isPageFullscreen()) void document.exitFullscreen().catch(() => {});
 		};
 	});
 
 	async function toggleFullscreen() {
 		dismissHint();
 		try {
-			if (document.fullscreenElement) await document.exitFullscreen();
+			if (isPageFullscreen()) await document.exitFullscreen();
 			else await document.documentElement.requestFullscreen();
 		} catch {
 			// The browser can refuse (permissions policy, missing user gesture);
@@ -439,7 +446,6 @@
 				onclick={toggleFullscreen}
 				title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
 				aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-				aria-pressed={isFullscreen}
 				class="zoom-btn btn-leather"
 			>
 				{#if isFullscreen}
