@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Maximize2, ZoomIn, ZoomOut } from '@lucide/svelte';
+	import { Fullscreen, Maximize2, Minimize, ZoomIn, ZoomOut } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
 
@@ -72,14 +72,40 @@
 	let showHint = $state(true);
 	let hintTimer: ReturnType<typeof setTimeout> | undefined;
 
+	let canFullscreen = $state(false);
+	let isFullscreen = $state(false);
+
+	// Only our own fullscreen counts: another surface (e.g. a video player) being
+	// fullscreen must not make this button claim it can exit it.
+	const isPageFullscreen = () => document.fullscreenElement === document.documentElement;
+
 	onMount(() => {
 		hintTimer = setTimeout(() => (showHint = false), 5000);
+		canFullscreen = Boolean(document.fullscreenEnabled);
+		const syncFullscreen = () => (isFullscreen = isPageFullscreen());
+		syncFullscreen();
+		document.addEventListener('fullscreenchange', syncFullscreen);
 		return () => {
 			clearTimeout(hintTimer);
 			clearTimeout(commitTimer);
 			if (moveFrame) cancelAnimationFrame(moveFrame);
+			document.removeEventListener('fullscreenchange', syncFullscreen);
+			// Leaving the editor unmounts the only control that exits fullscreen,
+			// so don't strand the next page in it.
+			if (isPageFullscreen()) void document.exitFullscreen().catch(() => {});
 		};
 	});
+
+	async function toggleFullscreen() {
+		dismissHint();
+		try {
+			if (isPageFullscreen()) await document.exitFullscreen();
+			else await document.documentElement.requestFullscreen();
+		} catch {
+			// The browser can refuse (permissions policy, missing user gesture);
+			// leave the view as it was.
+		}
+	}
 
 	function clamp(v: number, lo: number, hi: number) {
 		return Math.min(hi, Math.max(lo, v));
@@ -414,6 +440,21 @@
 		>
 			<Maximize2 class="h-4 w-4" />
 		</button>
+		{#if canFullscreen}
+			<div class="mx-0.5 h-4 w-px bg-wood-900 shadow-[1px_0_0_rgba(216,174,82,0.18)]"></div>
+			<button
+				onclick={toggleFullscreen}
+				title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+				aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+				class="zoom-btn btn-leather"
+			>
+				{#if isFullscreen}
+					<Minimize class="h-4 w-4" />
+				{:else}
+					<Fullscreen class="h-4 w-4" />
+				{/if}
+			</button>
+		{/if}
 	</div>
 
 	{#if showHint}
