@@ -16,9 +16,12 @@
 		updateViewport(); // Check on mount
 
 		window.addEventListener('resize', updateViewport); // Listen for window resize
+		// Entering/leaving fullscreen can change the viewport without a resize event.
+		document.addEventListener('fullscreenchange', updateViewport);
 
 		return () => {
 			window.removeEventListener('resize', updateViewport); // Clean up the event listener on unmount
+			document.removeEventListener('fullscreenchange', updateViewport);
 		};
 	});
 

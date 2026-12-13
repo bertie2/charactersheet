@@ -348,3 +348,16 @@ test('pads the row lists when importing a file written by an older version', asy
 	await expect(page.getByTestId('spell-30-name')).toBeVisible();
 	await expect(page.getByTestId('magicItem-3-name')).toBeVisible();
 });
+
+test('toggles fullscreen from the view controls', async ({ page }) => {
+	const enterBtn = page.locator('button[title="Enter fullscreen"]');
+	await expect(enterBtn).toBeVisible();
+
+	await enterBtn.click();
+	await expect(page.locator('button[title="Exit fullscreen"]')).toBeVisible();
+	expect(await page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+
+	await page.locator('button[title="Exit fullscreen"]').click();
+	await expect(enterBtn).toBeVisible();
+	expect(await page.evaluate(() => document.fullscreenElement !== null)).toBe(false);
+});
