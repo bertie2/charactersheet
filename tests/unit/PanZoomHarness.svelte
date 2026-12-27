@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PanZoom from '$lib/PanZoom.svelte';
+	import PanZoom from '#lib/PanZoom.svelte';
 
 	const BASE_W = 600;
 	const BASE_H = 800;

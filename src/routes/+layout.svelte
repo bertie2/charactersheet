@@ -1,8 +1,8 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import { onMount } from 'svelte';
-	import { isMobileViewport, viewport } from '$lib/utils';
+	import { isMobileViewport, viewport } from '#lib/utils.ts';
 
 	onMount(() => {
 		const updateViewport = () => {

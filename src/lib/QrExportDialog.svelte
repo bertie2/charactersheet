@@ -11,8 +11,8 @@
 		renderQrToCanvas,
 		resolveChunkChars,
 		sheetToQrChunks
-	} from '$lib/qrCode';
-	import type { CharacterSheet } from '$lib/types';
+	} from '#lib/qrCode.ts';
+	import type { CharacterSheet } from '#lib/types.ts';
 	import type { Writable } from 'svelte/store';
 
 	let {
@@ -190,7 +190,7 @@
 		onclick={onClose}
 	></button>
 	<div
-		class="parchment relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-sm p-5 shadow-[0_0_0_3px_#43290f,0_0_0_4px_rgba(216,174,82,0.22),0_30px_60px_-20px_rgba(0,0,0,0.95)] [scrollbar-gutter:stable] sm:max-w-xl lg:max-w-3xl"
+		class="parchment relative max-h-[90dvh] w-full max-w-md [scrollbar-gutter:stable] overflow-y-auto rounded-sm p-5 shadow-[0_0_0_3px_#43290f,0_0_0_4px_rgba(216,174,82,0.22),0_30px_60px_-20px_rgba(0,0,0,0.95)] sm:max-w-xl lg:max-w-3xl"
 	>
 		<div class="mb-4 flex items-center justify-between">
 			<h2 class="flex items-center gap-2 font-display text-lg font-semibold text-ink-900">

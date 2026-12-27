@@ -43,7 +43,7 @@
 
 	<!-- Level and XP -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.level}
 		name="level"
 		width={50}
@@ -53,7 +53,7 @@
 		fontSize={20}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.experience}
 		width={50}
 		height={18}
@@ -64,7 +64,7 @@
 
 	<!-- AC -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.armourClass}
 		name="armourClass"
 		width={50}
@@ -74,7 +74,7 @@
 		fontSize={20}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.shield}
 		width={10}
 		height={10}
@@ -84,7 +84,7 @@
 
 	<!-- Hit Points -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.hitPoints}
 		name="hitPoints"
 		width={70}
@@ -94,7 +94,7 @@
 		fontSize={30}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.maxHitPoints}
 		name="maxHitPoints"
 		width={60}
@@ -103,7 +103,7 @@
 		y={45}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.tempHitPoints}
 		width={60}
 		height={18}
@@ -113,7 +113,7 @@
 
 	<!-- Hit Dice -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.spentHitDice}
 		width={50}
 		height={18}
@@ -121,7 +121,7 @@
 		y={44}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.maxHitDice}
 		width={50}
 		height={18}
@@ -130,16 +130,16 @@
 	/>
 
 	<!-- Death Saves -->
-	{#each [1, 2, 3] as i}
-		<Input type={'checkbox'} checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={53} />
+	{#each [1, 2, 3] as i (i)}
+		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={53} />
 	{/each}
-	{#each [1, 2, 3] as i}
-		<Input type={'checkbox'} checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={81} />
+	{#each [1, 2, 3] as i (i)}
+		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={81} />
 	{/each}
 
 	<!-- Proficiency Bonus -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.proficiencyBonus}
 		name="proficiencyBonus"
 		width={40}
@@ -152,7 +152,7 @@
 
 	<!-- Stringth Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.strengthModifier}
 		width={40}
 		height={40}
@@ -162,7 +162,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.strengthScore}
 		name="strengthScore"
 		width={30}
@@ -171,7 +171,7 @@
 		y={283}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.strengthSavingThrowProficiency}
 		width={10}
 		height={10}
@@ -179,7 +179,7 @@
 		y={338}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.strengthSavingThrow}
 		width={25}
 		height={16}
@@ -188,7 +188,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.athleticsProficiency}
 		width={10}
 		height={10}
@@ -196,7 +196,7 @@
 		y={364}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.athletics}
 		width={25}
 		height={16}
@@ -207,7 +207,7 @@
 
 	<!-- Dexterity Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.dexterityModifier}
 		width={40}
 		height={40}
@@ -217,7 +217,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.dexterityScore}
 		width={30}
 		height={22}
@@ -225,7 +225,7 @@
 		y={435}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.dexteritySavingThrowProficiency}
 		width={10}
 		height={10}
@@ -233,7 +233,7 @@
 		y={490}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.dexteritySavingThrow}
 		width={25}
 		height={16}
@@ -242,7 +242,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.acrobaticsProficiency}
 		width={10}
 		height={10}
@@ -250,7 +250,7 @@
 		y={516}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.acrobatics}
 		width={25}
 		height={16}
@@ -259,7 +259,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.sleightOfHandProficiency}
 		width={10}
 		height={10}
@@ -267,7 +267,7 @@
 		y={534}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.sleightOfHand}
 		width={25}
 		height={16}
@@ -276,7 +276,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.stealthProficiency}
 		width={10}
 		height={10}
@@ -284,7 +284,7 @@
 		y={552}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.stealth}
 		width={25}
 		height={16}
@@ -295,7 +295,7 @@
 
 	<!-- Constitution Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.constitutionModifier}
 		width={40}
 		height={40}
@@ -305,7 +305,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.constitutionScore}
 		width={30}
 		height={22}
@@ -313,7 +313,7 @@
 		y={624}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.constitutionSavingThrowProficiency}
 		width={10}
 		height={10}
@@ -321,7 +321,7 @@
 		y={679}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.constitutionSavingThrow}
 		width={25}
 		height={16}
@@ -332,7 +332,7 @@
 
 	<!-- Heroic Inspiration -->
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.heroicInspiration}
 		width={10}
 		height={10}
@@ -342,7 +342,7 @@
 
 	<!-- Equiptment Training and Proficiencies -->
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.lightArmourProficiency}
 		width={10}
 		height={10}
@@ -350,7 +350,7 @@
 		y={833}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.mediumArmourProficiency}
 		width={10}
 		height={10}
@@ -358,7 +358,7 @@
 		y={833}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.heavyArmourProficiency}
 		width={10}
 		height={10}
@@ -366,7 +366,7 @@
 		y={833}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.shieldProficiency}
 		width={10}
 		height={10}
@@ -375,7 +375,7 @@
 	/>
 
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.weaponsProficiencys}
 		width={250}
 		height={65}
@@ -384,7 +384,7 @@
 		fontSize={10}
 	/>
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.toolsProficiencys}
 		width={250}
 		height={42}
@@ -395,7 +395,7 @@
 
 	<!-- Intelligence Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.intelligenceModifier}
 		width={40}
 		height={40}
@@ -405,7 +405,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.intelligenceScore}
 		width={30}
 		height={22}
@@ -413,7 +413,7 @@
 		y={185}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.intelligenceSavingThrowProficiency}
 		width={10}
 		height={10}
@@ -421,7 +421,7 @@
 		y={238}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.intelligenceSavingThrow}
 		width={25}
 		height={16}
@@ -430,7 +430,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.arcanaProficiency}
 		width={10}
 		height={10}
@@ -438,7 +438,7 @@
 		y={263}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.arcana}
 		width={25}
 		height={16}
@@ -447,7 +447,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.historyProficiency}
 		width={10}
 		height={10}
@@ -455,7 +455,7 @@
 		y={281}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.history}
 		width={25}
 		height={16}
@@ -464,7 +464,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.investigationProficiency}
 		width={10}
 		height={10}
@@ -472,7 +472,7 @@
 		y={299}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.investigation}
 		width={25}
 		height={16}
@@ -481,7 +481,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.natureProficiency}
 		width={10}
 		height={10}
@@ -489,7 +489,7 @@
 		y={318}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.nature}
 		width={25}
 		height={16}
@@ -498,7 +498,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.religionProficiency}
 		width={10}
 		height={10}
@@ -506,7 +506,7 @@
 		y={336}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.religion}
 		width={25}
 		height={16}
@@ -517,7 +517,7 @@
 
 	<!-- Wisdom Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.wisdomModifier}
 		width={40}
 		height={40}
@@ -527,7 +527,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.wisdomScore}
 		width={30}
 		height={22}
@@ -535,7 +535,7 @@
 		y={409}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.wisdomSavingThrowProficiency}
 		width={10}
 		height={10}
@@ -543,7 +543,7 @@
 		y={462}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.wisdomSavingThrow}
 		width={25}
 		height={16}
@@ -552,7 +552,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.animalHandlingProficiency}
 		width={10}
 		height={10}
@@ -560,7 +560,7 @@
 		y={488}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.animalHandling}
 		width={25}
 		height={16}
@@ -569,7 +569,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.insightProficiency}
 		width={10}
 		height={10}
@@ -577,7 +577,7 @@
 		y={506}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.insight}
 		width={25}
 		height={16}
@@ -586,7 +586,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.medicineProficiency}
 		width={10}
 		height={10}
@@ -594,7 +594,7 @@
 		y={525}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.medicine}
 		width={25}
 		height={16}
@@ -603,7 +603,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.perceptionProficiency}
 		width={10}
 		height={10}
@@ -611,7 +611,7 @@
 		y={543}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.perception}
 		width={25}
 		height={16}
@@ -620,7 +620,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.survivalProficiency}
 		width={10}
 		height={10}
@@ -628,7 +628,7 @@
 		y={561}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.survival}
 		width={25}
 		height={16}
@@ -639,7 +639,7 @@
 
 	<!-- Charisma Stats -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.charismaModifier}
 		width={40}
 		height={40}
@@ -649,7 +649,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.charismaScore}
 		width={30}
 		height={22}
@@ -657,7 +657,7 @@
 		y={634}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.charismaSavingThrowProficiency}
 		width={10}
 		height={10}
@@ -665,7 +665,7 @@
 		y={687}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.charismaSavingThrow}
 		width={25}
 		height={16}
@@ -674,7 +674,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.deceptionProficiency}
 		width={10}
 		height={10}
@@ -682,7 +682,7 @@
 		y={713}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.deception}
 		width={25}
 		height={16}
@@ -691,7 +691,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.intimidationProficiency}
 		width={10}
 		height={10}
@@ -699,7 +699,7 @@
 		y={731}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.intimidation}
 		width={25}
 		height={16}
@@ -708,7 +708,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.performanceProficiency}
 		width={10}
 		height={10}
@@ -716,7 +716,7 @@
 		y={750}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.performance}
 		width={25}
 		height={16}
@@ -725,7 +725,7 @@
 		signNumber={true}
 	/>
 	<Input
-		type={'checkbox'}
+		type="checkbox"
 		bind:checked={$characterSheet.persuasionProficiency}
 		width={10}
 		height={10}
@@ -733,7 +733,7 @@
 		y={768}
 	/>
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.persuasion}
 		width={25}
 		height={16}
@@ -744,7 +744,7 @@
 
 	<!-- Initiative -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.initiative}
 		width={40}
 		height={30}
@@ -756,7 +756,7 @@
 
 	<!-- Speed -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.speed}
 		width={40}
 		height={30}
@@ -778,7 +778,7 @@
 
 	<!-- Passive Perception -->
 	<Input
-		type={'number'}
+		type="number"
 		bind:value={$characterSheet.passivePerception}
 		width={40}
 		height={30}
@@ -788,9 +788,9 @@
 	/>
 
 	<!-- Weapons and Cantrips — every printed row is drawn up front -->
-	{#each $characterSheet.weaponsAndCantrips as weaponCantrip, index}
+	{#each $characterSheet.weaponsAndCantrips as weaponCantrip, index (index)}
 		<Input
-			bind:value={$characterSheet.weaponsAndCantrips[index].name}
+			bind:value={weaponCantrip.name}
 			name="weapon-{index + 1}-name"
 			label="Weapon {index + 1} name"
 			width={133}
@@ -800,7 +800,7 @@
 			fontSize={10}
 		/>
 		<Input
-			bind:value={$characterSheet.weaponsAndCantrips[index].bonus}
+			bind:value={weaponCantrip.bonus}
 			width={53}
 			height={18}
 			x={437}
@@ -808,7 +808,7 @@
 			fontSize={10}
 		/>
 		<Input
-			bind:value={$characterSheet.weaponsAndCantrips[index].damage}
+			bind:value={weaponCantrip.damage}
 			width={93}
 			height={18}
 			x={498}
@@ -816,7 +816,7 @@
 			fontSize={10}
 		/>
 		<Input
-			bind:value={$characterSheet.weaponsAndCantrips[index].notes}
+			bind:value={weaponCantrip.notes}
 			width={155}
 			height={18}
 			x={599}
@@ -827,7 +827,7 @@
 
 	<!-- Class Features -->
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.classFeatures1}
 		width={235}
 		height={270}
@@ -836,7 +836,7 @@
 		fontSize={10}
 	/>
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.classFeatures2}
 		width={235}
 		height={270}
@@ -847,7 +847,7 @@
 
 	<!-- Species Traits -->
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.speciesTraits}
 		width={220}
 		height={220}
@@ -858,7 +858,7 @@
 
 	<!-- Feats -->
 	<Input
-		type={'textArea'}
+		type="textArea"
 		bind:value={$characterSheet.feats}
 		width={234}
 		height={220}

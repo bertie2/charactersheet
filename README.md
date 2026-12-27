@@ -36,16 +36,16 @@ backend.
 - TypeScript
 - [Tailwind CSS](https://tailwindcss.com) 4 (with the typography and forms
   plugins)
-- [Vite](https://vite.dev) 7
+- [Vite](https://vite.dev) 8
 - Cloudflare Workers via
   [`@sveltejs/adapter-cloudflare`](https://svelte.dev/docs/kit/adapter-cloudflare)
-  and [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
+  and the [Cloudflare CLI](https://developers.cloudflare.com/cf/)
 - [Vitest](https://vitest.dev) (node + Playwright browser projects) and
   [Playwright](https://playwright.dev) for end-to-end tests
 
 ## Getting started
 
-Requires **Node.js 20.19+ or 22.12+** (Vite 7) and npm.
+Requires **Node.js 22.17+** (SvelteKit 3) and npm.
 
 ```sh
 npm install
@@ -61,7 +61,7 @@ open it in a browser automatically.
 | --------------------- | --------------------------------------------------------- |
 | `npm run dev`         | Start the Vite dev server                                 |
 | `npm run build`       | Build the production app                                  |
-| `npm run preview`     | Build, then serve locally with `wrangler dev`             |
+| `npm run preview`     | Build, then serve locally with `vite preview`             |
 | `npm run check`       | Run `svelte-check` type checking                          |
 | `npm run check:watch` | Type checking in watch mode                               |
 | `npm run lint`        | Check formatting (Prettier) and lint (ESLint)             |
@@ -70,7 +70,7 @@ open it in a browser automatically.
 | `npm run test:unit`   | Run unit tests in watch mode                              |
 | `npm run test:e2e`    | Run Playwright end-to-end tests                           |
 | `npm run gen:wood`    | Regenerate `static/wood.svg`, the procedural wood texture |
-| `npm run gen`         | Generate Cloudflare Worker types (`wrangler types`)       |
+| `npm run gen`         | Generate Cloudflare Worker types (`cf workers types`)     |
 | `npm run deploy`      | Build and deploy to Cloudflare Workers                    |
 
 Unit tests cover pure logic (sheet IO, QR chunks, spell slots, sheet
@@ -128,6 +128,6 @@ The app is deployed to Cloudflare Workers, with the live build available at
 npm run deploy
 ```
 
-This builds the app and runs `wrangler deploy`. Worker settings live in
-[`wrangler.jsonc`](./wrangler.jsonc) (worker name `charactersheet`, static
-assets served from `.svelte-kit/cloudflare`).
+This builds the app and runs `cf deploy --prebuilt`. Worker settings live in
+[`cloudflare.config.ts`](./cloudflare.config.ts) (worker name `charactersheet`,
+static assets served from the Cloudflare build output).
