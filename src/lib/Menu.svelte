@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { loadCharacter, saves } from '$lib/characterSheet';
-	import { gunzipSheet, sheetBlob } from '$lib/sheetIO';
+	import { resolve } from '$app/paths';
+	import { loadCharacter, saves } from '#lib/characterSheet.ts';
+	import { gunzipSheet, sheetBlob } from '#lib/sheetIO.ts';
 	import QrExportDialog from './QrExportDialog.svelte';
 	import QrImportDialog from './QrImportDialog.svelte';
 	import { createEmptyCharacterSheet, type CharacterSheet } from './types';
@@ -47,7 +48,7 @@
 		if (loadCharacter(name)) {
 			loadOpen = false;
 			menuOpen = false;
-			goto('/editor');
+			goto(resolve('/editor'));
 		}
 	}
 
@@ -108,7 +109,7 @@
 			a character.
 		</p>
 	{:else}
-		{#each savedEntries as [name, sheet]}
+		{#each savedEntries as [name, sheet] (name)}
 			<div
 				class="group flex items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 transition hover:border-ink-400/40 hover:bg-white/50"
 			>
@@ -161,15 +162,16 @@
 	<div class="mx-auto flex h-16 max-w-[1800px] items-center gap-2 px-3 sm:gap-3 sm:px-4">
 		<!-- Brand / back to menu -->
 		<a
-			href="/"
+			href={resolve('/')}
 			title="Back to menu"
 			class="flex shrink-0 items-center gap-2 rounded-sm border border-transparent px-2 py-1.5 transition hover:border-brass-500/35 hover:bg-wood-900/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-400/70"
 		>
 			<Dices class="h-6 w-6 text-brass-300" />
 			<span
 				class="hidden font-display text-lg font-semibold tracking-[0.14em] text-parchment-100 drop-shadow-[0_1px_0_rgba(0,0,0,0.7)] md:inline"
-				>CharSheet</span
 			>
+				CharSheet
+			</span>
 		</a>
 
 		<div class="h-8 w-px shrink-0 bg-wood-900/80 shadow-[1px_0_0_rgba(216,174,82,0.18)]"></div>

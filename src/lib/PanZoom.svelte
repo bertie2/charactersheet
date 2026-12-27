@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Fullscreen, Maximize2, Minimize, ZoomIn, ZoomOut } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import type { Snippet } from 'svelte';
 
 	let { scale = $bindable(1), children }: { scale?: number; children: Snippet } = $props();
@@ -47,7 +48,7 @@
 	});
 
 	// Pointer tracking
-	const touchPoints = new Map<number, { x: number; y: number }>();
+	const touchPoints = new SvelteMap<number, { x: number; y: number }>();
 	let panning = $state(false); // actively dragging (middle mouse or touch)
 	let panCandidate = $state(false); // touch is down but hasn't passed the drag threshold
 	let pinching = $state(false);
@@ -425,9 +426,9 @@
 		<button onclick={zoomOut} title="Zoom out" aria-label="Zoom out" class="zoom-btn btn-leather">
 			<ZoomOut class="h-4 w-4" />
 		</button>
-		<span class="min-w-11 px-1 text-center text-xs font-semibold text-parchment-200 tabular-nums"
-			>{Math.round(effScale * 100)}%</span
-		>
+		<span class="min-w-11 px-1 text-center text-xs font-semibold text-parchment-200 tabular-nums">
+			{Math.round(effScale * 100)}%
+		</span>
 		<button onclick={zoomIn} title="Zoom in" aria-label="Zoom in" class="zoom-btn btn-leather">
 			<ZoomIn class="h-4 w-4" />
 		</button>

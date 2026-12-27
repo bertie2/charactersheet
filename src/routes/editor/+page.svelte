@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Menu from '$lib/Menu.svelte';
-	import PanZoom from '$lib/PanZoom.svelte';
-	import Page1 from '$lib/Page1.svelte';
-	import Page2 from '$lib/Page2.svelte';
-	import { characterSheet } from '$lib/characterSheet';
-	import { SHEET_ASPECT, viewport } from '$lib/utils';
+	import Menu from '#lib/Menu.svelte';
+	import PanZoom from '#lib/PanZoom.svelte';
+	import Page1 from '#lib/Page1.svelte';
+	import Page2 from '#lib/Page2.svelte';
+	import { characterSheet } from '#lib/characterSheet.ts';
+	import { SHEET_ASPECT, viewport } from '#lib/utils.ts';
 
 	// Chrome geometry used to compute the sheet size (px)
 	// NAVBAR_H matches the rendered <header>: h-16 content + 2px bottom border.

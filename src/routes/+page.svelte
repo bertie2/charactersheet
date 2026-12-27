@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { characterSheet, saves } from '$lib/characterSheet';
-	import { createEmptyCharacterSheet } from '$lib/types';
+	import { resolve } from '$app/paths';
+	import { characterSheet, saves } from '#lib/characterSheet.ts';
+	import { createEmptyCharacterSheet } from '#lib/types.ts';
 	import {
 		ArrowRight,
 		BookOpen,
@@ -16,16 +17,16 @@
 
 	function startNew() {
 		characterSheet.set(createEmptyCharacterSheet());
-		goto('/editor');
+		goto(resolve('/editor'));
 	}
 
 	function continueEditing() {
-		goto('/editor');
+		goto(resolve('/editor'));
 	}
 
 	function openSaved(name: string) {
 		characterSheet.set(structuredClone($saves[name]));
-		goto('/editor');
+		goto(resolve('/editor'));
 	}
 
 	function deleteSave(name: string) {
@@ -101,9 +102,9 @@
 						Your Characters
 					</h2>
 				</div>
-				<span class="text-xs tracking-widest text-ink-500 uppercase"
-					>{savedEntries.length} saved</span
-				>
+				<span class="text-xs tracking-widest text-ink-500 uppercase">
+					{savedEntries.length} saved
+				</span>
 			</div>
 
 			{#if savedEntries.length === 0}
@@ -119,7 +120,7 @@
 				</div>
 			{:else}
 				<ul class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-					{#each savedEntries as [name, sheet], i}
+					{#each savedEntries as [name, sheet], i (name)}
 						<li>
 							<div
 								class="parchment-slip group relative flex h-full rotate-[var(--tilt)] flex-col p-5 transition duration-300 hover:rotate-0"
@@ -139,13 +140,14 @@
 										<p
 											class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-ink-600"
 										>
-											{#if sheet.class}<span class="font-medium text-ink-700">{sheet.class}</span
-												>{/if}
+											{#if sheet.class}<span class="font-medium text-ink-700">
+													{sheet.class}
+												</span>{/if}
 											{#if sheet.class && sheet.species}<span class="text-ink-400">·</span>{/if}
 											{#if sheet.species}<span>{sheet.species}</span>{/if}
-											{#if sheet.level}<span class="text-ink-400">·</span><span
-													>Level {sheet.level}</span
-												>{/if}
+											{#if sheet.level}<span class="text-ink-400">·</span><span>
+													Level {sheet.level}
+												</span>{/if}
 										</p>
 									</div>
 									<Swords class="h-5 w-5 shrink-0 text-ink-400" />

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Check, ScanLine, X } from '@lucide/svelte';
 	import QrScanner from './QrScanner.svelte';
-	import { parseQrChunk, qrsToSheet, type QrChunk } from '$lib/qrCode';
-	import type { CharacterSheet } from '$lib/types';
+	import { parseQrChunk, qrsToSheet, type QrChunk } from '#lib/qrCode.ts';
+	import type { CharacterSheet } from '#lib/types.ts';
 	import type { Writable } from 'svelte/store';
 
 	let {

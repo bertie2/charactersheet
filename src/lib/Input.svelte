@@ -75,8 +75,7 @@
 		style="position: absolute; top: {y / 10.0}cqh; left: {x / 10.0}cqh; width: {width /
 			10.0}cqh; height: {height / 10.0}cqh; font-size: {sheetSize(
 			fontSize
-		)}; line-height: {sheetSize(fontSize)};"
-	></textarea>
+		)}; line-height: {sheetSize(fontSize)};"></textarea>
 {:else}
 	<input
 		{type}

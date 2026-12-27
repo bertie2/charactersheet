@@ -105,8 +105,9 @@
 			<div class="absolute inset-x-0 top-0 z-10 flex justify-center p-3" role="status">
 				<span
 					class="rounded-sm bg-black/75 px-3 py-1 text-xs font-semibold tracking-wide text-brass-200"
-					>{scanMessage}</span
 				>
+					{scanMessage}
+				</span>
 			</div>
 		{/if}
 		<div class="absolute inset-x-0 bottom-0 z-10 flex justify-center p-3">

@@ -122,10 +122,10 @@
 	/>
 
 	<!-- Spells — every printed row is drawn up front -->
-	{#each $characterSheet.spells as spell, index}
+	{#each $characterSheet.spells as spell, index (index)}
 		<Input
 			type="number"
-			bind:value={$characterSheet.spells[index].level}
+			bind:value={spell.level}
 			name="spell-{index + 1}-level"
 			label="Spell {index + 1} level"
 			width={25}
@@ -134,7 +134,7 @@
 			y={228 + index * 25.1}
 		/>
 		<Input
-			bind:value={$characterSheet.spells[index].name}
+			bind:value={spell.name}
 			name="spell-{index + 1}-name"
 			label="Spell {index + 1} name"
 			width={136}
@@ -142,23 +142,11 @@
 			x={56}
 			y={228 + index * 25.1}
 		/>
-		<Input
-			bind:value={$characterSheet.spells[index].castingTime}
-			width={37}
-			height={20}
-			x={200}
-			y={228 + index * 25.1}
-		/>
-		<Input
-			bind:value={$characterSheet.spells[index].range}
-			width={52}
-			height={20}
-			x={244}
-			y={228 + index * 25.1}
-		/>
+		<Input bind:value={spell.castingTime} width={37} height={20} x={200} y={228 + index * 25.1} />
+		<Input bind:value={spell.range} width={52} height={20} x={244} y={228 + index * 25.1} />
 		<Input
 			type="checkbox"
-			bind:checked={$characterSheet.spells[index].concentration}
+			bind:checked={spell.concentration}
 			width={10}
 			height={10}
 			x={309}
@@ -166,7 +154,7 @@
 		/>
 		<Input
 			type="checkbox"
-			bind:checked={$characterSheet.spells[index].ritual}
+			bind:checked={spell.ritual}
 			width={10}
 			height={10}
 			x={339}
@@ -174,26 +162,20 @@
 		/>
 		<Input
 			type="checkbox"
-			bind:checked={$characterSheet.spells[index].material}
+			bind:checked={spell.material}
 			width={10}
 			height={10}
 			x={366}
 			y={234 + index * 25.1}
 		/>
-		<Input
-			bind:value={$characterSheet.spells[index].notes}
-			width={110}
-			height={20}
-			x={394}
-			y={228 + index * 25.1}
-		/>
+		<Input bind:value={spell.notes} width={110} height={20} x={394} y={228 + index * 25.1} />
 	{/each}
 
 	<!-- magic item attunement — every printed row is drawn up front -->
-	{#each $characterSheet.magicItems as magicItem, index}
+	{#each $characterSheet.magicItems as magicItem, index (index)}
 		<Input
 			type="checkbox"
-			bind:checked={$characterSheet.magicItems[index].attuned}
+			bind:checked={magicItem.attuned}
 			name="magicItem-{index + 1}-attuned"
 			label="Magic item {index + 1} attuned"
 			width={10}
@@ -202,7 +184,7 @@
 			y={774 + index * 25.1}
 		/>
 		<Input
-			bind:value={$characterSheet.magicItems[index].name}
+			bind:value={magicItem.name}
 			name="magicItem-{index + 1}-name"
 			label="Magic item {index + 1} name"
 			width={195}

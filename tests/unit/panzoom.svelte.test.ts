@@ -35,7 +35,7 @@ function touchPointer(el: HTMLElement, type: string, id: number, x: number, y: n
 }
 
 test('pinching previews with a transform and re-lays the sheets out once on release', async () => {
-	const screen = render(PanZoomHarness);
+	const screen = await render(PanZoomHarness);
 	await frames();
 	const { root, content, sheet } = view();
 	expect(sheet.style.width).toBe('600px');
@@ -62,7 +62,7 @@ test('pinching previews with a transform and re-lays the sheets out once on rele
 });
 
 test('wheel zoom previews, then commits once the wheel stops', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { root, content, sheet } = view();
 
@@ -89,7 +89,7 @@ test('wheel zoom previews, then commits once the wheel stops', async () => {
 });
 
 test('dragging translates without resizing the sheet', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { root, content, sheet } = view();
 
@@ -103,7 +103,7 @@ test('dragging translates without resizing the sheet', async () => {
 });
 
 test('the zoom buttons commit straight away', async () => {
-	const screen = render(PanZoomHarness);
+	const screen = await render(PanZoomHarness);
 	await frames();
 	const { content, sheet } = view();
 
@@ -115,7 +115,7 @@ test('the zoom buttons commit straight away', async () => {
 });
 
 test('lifting one finger hands the gesture to panning at the committed scale', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { root, content, sheet } = view();
 
@@ -145,7 +145,7 @@ test('lifting one finger hands the gesture to panning at the committed scale', a
 });
 
 test('pinching past the maximum clamps to 4x', async () => {
-	const screen = render(PanZoomHarness);
+	const screen = await render(PanZoomHarness);
 	await frames();
 	const { root, sheet } = view();
 
@@ -165,7 +165,7 @@ test('pinching past the maximum clamps to 4x', async () => {
 });
 
 test('reset cancels a pending wheel commit', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { root, content, sheet } = view();
 
@@ -193,7 +193,7 @@ test('reset cancels a pending wheel commit', async () => {
 });
 
 test('a pending wheel commit does not land in the middle of a pinch', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { root, sheet } = view();
 
@@ -226,7 +226,7 @@ test('a pending wheel commit does not land in the middle of a pinch', async () =
 });
 
 test('a drag that starts on a field still pans the sheet', async () => {
-	render(PanZoomHarness);
+	await render(PanZoomHarness);
 	await frames();
 	const { content, sheet } = view();
 	const field = document.querySelector<HTMLElement>('[data-testid="field"]')!;
