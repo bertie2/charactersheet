@@ -4,6 +4,7 @@
 	import Page1 from '#lib/Page1.svelte';
 	import Page2 from '#lib/Page2.svelte';
 	import { characterSheet } from '#lib/characterSheet.ts';
+	import { printMode } from '#lib/print.ts';
 	import { SHEET_ASPECT, viewport } from '#lib/utils.ts';
 
 	// Chrome geometry used to compute the sheet size (px)
@@ -49,7 +50,7 @@
 	});
 </script>
 
-<div class="relative z-10 flex h-dvh flex-col">
+<div class="relative z-10 flex h-dvh flex-col print:hidden">
 	<Menu {characterSheet} />
 
 	<div class="flex-1 overflow-hidden">
@@ -73,3 +74,16 @@
 		</PanZoom>
 	</div>
 </div>
+
+<!--
+	Print-only copy of the sheets. It is mounted only while a print is in
+	progress (`printMode`), at the artwork's native aspect ratio, and the
+	`@media print` rules in layout.css hide the editor chrome and lay these two
+	pages out one per sheet of paper.
+-->
+{#if $printMode}
+	<div class="print-sheets" aria-hidden="true">
+		<Page1 {characterSheet} sheetWidth={1000 * SHEET_ASPECT} sheetHeight={1000} />
+		<Page2 {characterSheet} sheetWidth={1000 * SHEET_ASPECT} sheetHeight={1000} />
+	</div>
+{/if}

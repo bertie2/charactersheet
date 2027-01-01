@@ -23,6 +23,8 @@ const exportBtn = (page: import('@playwright/test').Page) =>
 	page.locator('header button[title="Export as JSON file"]');
 const importBtn = (page: import('@playwright/test').Page) =>
 	page.locator('header button[title="Import from JSON file"]');
+const printBtn = (page: import('@playwright/test').Page) =>
+	page.locator('header button[title="Print character sheet"]');
 
 test.beforeEach(async ({ page }) => {
 	// Start from a clean slate so tests are isolated from each other.
@@ -370,4 +372,64 @@ test('leaves fullscreen when navigating away from the editor', async ({ page }) 
 	await page.locator('header a[href="/"]').click();
 	await expect(page).toHaveURL('/');
 	await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(false);
+});
+
+test('prints the current state with every field filled in', async ({ page }) => {
+	await page.getByTestId('name').fill(NAME);
+	await page.getByTestId('hitPoints').fill('38');
+	await page.getByTestId('maxHitPoints').fill('38');
+	await page.getByTestId('spellSlotTick-1-3').click();
+
+	// Stub the browser print dialog so the test can inspect the print-only copy.
+	await page.evaluate(() => {
+		window.print = () => {};
+	});
+
+	await settle(page);
+	await printBtn(page).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.getByRole('dialog').getByRole('button', { name: 'Print', exact: true }).click();
+
+	const printed = page.locator('.print-sheets');
+	await expect(printed).toBeVisible();
+	await expect(printed.getByTestId('name')).toHaveText(NAME);
+	await expect(printed.getByTestId('hitPoints')).toHaveText('38');
+	await expect(printed.getByTestId('spellSlotTick-1-3')).toHaveClass(/is-checked/);
+
+	// The print-only copy is torn down once printing finishes.
+	await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+	await expect(printed).toHaveCount(0);
+});
+
+test('prints a modifiable version with ephemeral state left blank', async ({ page }) => {
+	await page.getByTestId('name').fill(NAME);
+	await page.getByTestId('hitPoints').fill('38');
+	await page.getByTestId('maxHitPoints').fill('38');
+	await page.getByTestId('spellSlotTick-1-3').click();
+
+	await page.evaluate(() => {
+		window.print = () => {};
+	});
+
+	await settle(page);
+	await printBtn(page).click();
+	await page.getByLabel('Modifiable version').check();
+	await page.getByRole('dialog').getByRole('button', { name: 'Print', exact: true }).click();
+
+	const printed = page.locator('.print-sheets');
+	await expect(printed).toBeVisible();
+
+	// Ephemeral state is blanked or omitted entirely...
+	await expect(printed.getByTestId('hitPoints')).toHaveText('');
+	await expect(printed.getByTestId('spellSlotTick-1-3')).toHaveCount(0);
+
+	// ...while permanent values stay. Note the model's max/temp HP names are
+	// swapped relative to the printed sheet: `maxHitPoints` is the printed TEMP
+	// box (kept) and `tempHitPoints` is the printed MAX box (hidden).
+	await expect(printed.getByTestId('name')).toHaveText(NAME);
+	await expect(printed.getByTestId('maxHitPoints')).toHaveText('38');
+	await expect(printed.getByTestId('tempHitPoints')).toHaveCount(0);
+
+	await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+	await expect(printed).toHaveCount(0);
 });
