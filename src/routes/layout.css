@@ -483,3 +483,54 @@ select {
 		color: var(--color-ink-700);
 	}
 }
+
+/* ------------------------------------------------------------------ *
+ * Print — only the two sheet pages, one per sheet of paper
+ * ------------------------------------------------------------------ */
+@media print {
+	@page {
+		size: portrait;
+		margin: 0;
+	}
+
+	html,
+	body {
+		background: #fff !important;
+	}
+
+	.app-glow {
+		display: none !important;
+	}
+
+	/* The print-only copy is mounted at the artwork's native aspect ratio. */
+	.print-sheets {
+		display: block;
+	}
+
+	/*
+	 * Fit each sheet to the paper width while keeping the artwork's aspect
+	 * ratio. Stretching to 100vw x 100vh would distort the artwork relative to
+	 * the cqh-positioned fields, which are laid out from the sheet height.
+	 */
+	.print-sheets .sheet-page {
+		width: 100vw !important;
+		height: auto !important;
+		aspect-ratio: 1675 / 2150;
+		break-after: page;
+		page-break-after: always;
+	}
+
+	.print-sheets .sheet-page:last-child {
+		break-after: auto;
+		page-break-after: auto;
+	}
+
+	/* The timber frame and burn vignette belong to the editor, not the paper. */
+	.print-sheets .sheet-frame {
+		box-shadow: none;
+	}
+
+	.print-sheets .sheet-page::before {
+		display: none;
+	}
+}

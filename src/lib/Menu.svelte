@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { loadCharacter, saves } from '#lib/characterSheet.ts';
 	import { gunzipSheet, sheetBlob } from '#lib/sheetIO.ts';
+	import PrintDialog from './PrintDialog.svelte';
 	import QrExportDialog from './QrExportDialog.svelte';
 	import QrImportDialog from './QrImportDialog.svelte';
 	import { createEmptyCharacterSheet, type CharacterSheet } from './types';
@@ -14,6 +15,7 @@
 		FolderOpen,
 		Menu as MenuIcon,
 		Plus,
+		Printer,
 		QrCode,
 		Save,
 		ScanLine,
@@ -28,6 +30,7 @@
 	let menuOpen = $state(false);
 	let qrExportOpen = $state(false);
 	let qrImportOpen = $state(false);
+	let printOpen = $state(false);
 	let savedFlash = $state<string | null>(null);
 	let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -264,6 +267,15 @@
 			</button>
 
 			<button
+				onclick={() => (printOpen = true)}
+				title="Print character sheet"
+				class="btn-leather inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium"
+			>
+				<Printer class="h-4 w-4" />
+				<span class="hidden xl:inline">Print</span>
+			</button>
+
+			<button
 				onclick={() => (qrImportOpen = true)}
 				title="Import from QR codes"
 				class="btn-leather inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium"
@@ -374,6 +386,17 @@
 					<ScanLine class="h-4 w-4" />
 					QR import
 				</button>
+
+				<button
+					onclick={() => {
+						printOpen = true;
+						menuOpen = false;
+					}}
+					class="mobile-action btn-leather"
+				>
+					<Printer class="h-4 w-4" />
+					Print
+				</button>
 			</div>
 		</div>
 	{/if}
@@ -398,6 +421,11 @@
 		onClose={() => (qrImportOpen = false)}
 		onImported={(name) => showFlash(`Imported “${name}” via QR`)}
 	/>
+{/if}
+
+<!-- Print dialog -->
+{#if printOpen}
+	<PrintDialog {characterSheet} onClose={() => (printOpen = false)} />
 {/if}
 
 <style>

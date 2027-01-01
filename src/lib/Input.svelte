@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { printMode } from './print';
+
 	export let type: 'text' | 'number' | 'checkbox' | 'textArea' = 'text';
 	export let width: number;
 	export let height: number;
@@ -20,6 +22,14 @@
 	 * value that actually changes.
 	 */
 	export let onToggle: ((next: boolean) => void) | undefined = undefined;
+	/**
+	 * Ephemeral state (current HP, expended slots, …) that the "modifiable"
+	 * print version leaves blank so it can be pencilled in by hand.
+	 */
+	export let ephemeral: boolean = false;
+
+	$: printing = $printMode !== null;
+	$: blankForPrint = $printMode === 'modifiable' && ephemeral;
 
 	/**
 	 * Field sizes arrive in the artwork's design units (1000 = sheet height) and
@@ -30,7 +40,7 @@
 	const sheetSize = (units: number) => `calc(${units / 10.0}cqh * var(--sheet-font-scale, 1))`;
 </script>
 
-{#if signNumber && type === 'number' && typeof value === 'number' && value > 0}
+{#if !printing && signNumber && type === 'number' && typeof value === 'number' && value > 0}
 	<p
 		class="sheet-sign"
 		style="position: absolute; top: {y / 10.0}cqh; left: {(x - width * 0.2) /
@@ -42,7 +52,73 @@
 		+
 	</p>
 {/if}
-{#if type === 'checkbox'}{#if onToggle}
+{#if printing}
+	{#if type === 'checkbox'}
+		{#if !blankForPrint}
+			<span
+				class="input sheet-checkbox sheet-print-checkbox {checked ? 'is-checked' : ''}"
+				data-testid={name}
+				style="position: absolute; top: {y / 10.0}cqh; left: {x / 10.0}cqh; width: {width /
+					10.0}cqh; height: {height / 10.0}cqh;"
+			>
+				{#if checked}
+					<!--
+						Draw the tick as real SVG rather than a CSS background image:
+						browsers drop background graphics when "Background graphics" is
+						off in the print dialog, which would leave every tick blank.
+					-->
+					<svg viewBox="0 0 10 10" aria-hidden="true" class="sheet-print-tick">
+						<rect x="0" y="0" width="10" height="10" rx="1.6" fill="#33210f" />
+						<path
+							d="M1 5.5 4 8 9 2.5"
+							fill="none"
+							stroke="#e9cb7d"
+							stroke-width="1.6"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				{/if}
+			</span>
+		{/if}
+	{:else if type === 'textArea'}
+		<div
+			class="input sheet-print sheet-print-textarea"
+			data-testid={name}
+			style="position: absolute; top: {y / 10.0}cqh; left: {x / 10.0}cqh; width: {width /
+				10.0}cqh; height: {height / 10.0}cqh; font-size: {sheetSize(
+				fontSize
+			)}; line-height: {sheetSize(fontSize)};"
+		>
+			{blankForPrint ? '' : value}
+		</div>
+	{:else}
+		{@const signed = signNumber && type === 'number' && typeof value === 'number' && value > 0}
+		{#if signed}
+			<span
+				class="input sheet-sign sheet-print-sign"
+				style="position: absolute; top: {y / 10.0}cqh; left: {(x - width * 0.2) /
+					10.0}cqh; width: {width / 10.0}cqh; height: {height / 10.0}cqh; font-size: {sheetSize(
+					fontSize
+				)}; line-height: {height / 10.0}cqh;"
+			>
+				+
+			</span>
+		{/if}
+		<div
+			class="input sheet-print sheet-print-field {type === 'number'
+				? 'sheet-print-number'
+				: ''} {centerText ? 'text-center' : ''}"
+			data-testid={name}
+			style="position: absolute; top: {y / 10.0}cqh; left: {(signed ? x + width * 0.1 : x) /
+				10.0}cqh; width: {width / 10.0}cqh; height: {height / 10.0}cqh; font-size: {sheetSize(
+				fontSize
+			)}; line-height: {height / 10.0}cqh;"
+		>
+			{blankForPrint ? '' : value}
+		</div>
+	{/if}
+{:else if type === 'checkbox'}{#if onToggle}
 		<input
 			type="checkbox"
 			class="input sheet-checkbox"
@@ -173,6 +249,42 @@
 
 	.sheet-checkbox:hover {
 		border-color: #967026;
+	}
+
+	/* Print-only renderings of the fields (see `printMode`) */
+	.sheet-print {
+		overflow: hidden;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	/* Match the editor's number inputs, which are centred in their box. */
+	.sheet-print-number {
+		text-align: center;
+	}
+
+	.sheet-print-sign {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.sheet-print-textarea {
+		background-color: rgba(120, 82, 34, 0.05);
+	}
+
+	.sheet-print-checkbox {
+		display: inline-block;
+	}
+
+	.sheet-print-checkbox.is-checked {
+		border-color: #241708;
+	}
+
+	.sheet-print-tick {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	/* Hide number spinners */

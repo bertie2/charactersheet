@@ -270,6 +270,7 @@
 					y={box.y}
 					width={box.width}
 					height={box.height}
+					ephemeral
 				/>
 			{/each}
 		{/if}

@@ -55,11 +55,13 @@
 	<Input
 		type="number"
 		bind:value={$characterSheet.experience}
+		name="XP"
 		width={50}
 		height={18}
 		x={332}
 		y={70}
 		fontSize={10}
+		ephemeral
 	/>
 
 	<!-- AC -->
@@ -92,7 +94,14 @@
 		x={484}
 		y={45}
 		fontSize={30}
+		ephemeral
 	/>
+	<!--
+		The model's `maxHitPoints` / `tempHitPoints` names are swapped relative to
+		the printed sheet: the field at y=45 is the printed "TEMP" box and the one
+		at y=73 is "MAX". Keep the bindings as they are (saved data depends on
+		them) and mark the printed MAX box ephemeral.
+	-->
 	<Input
 		type="number"
 		bind:value={$characterSheet.maxHitPoints}
@@ -101,6 +110,7 @@
 		height={18}
 		x={565}
 		y={45}
+		ephemeral
 	/>
 	<Input
 		type="number"
@@ -119,6 +129,7 @@
 		height={18}
 		x={636}
 		y={44}
+		ephemeral
 	/>
 	<Input
 		type="number"
@@ -131,10 +142,10 @@
 
 	<!-- Death Saves -->
 	{#each [1, 2, 3] as i (i)}
-		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={53} />
+		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={53} ephemeral />
 	{/each}
 	{#each [1, 2, 3] as i (i)}
-		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={81} />
+		<Input type="checkbox" checked={false} width={10} height={10} x={701 + (i - 1) * 14} y={81} ephemeral />
 	{/each}
 
 	<!-- Proficiency Bonus -->
@@ -338,6 +349,7 @@
 		height={10}
 		x={70}
 		y={760}
+		ephemeral
 	/>
 
 	<!-- Equiptment Training and Proficiencies -->
